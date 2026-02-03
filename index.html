@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Private Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root {
+    --primary: #ff4d6d; 
+    --gray-dark: #1a1a1a; 
+    --gray-lite: #444444;
+    --bg: #000000;
+}
+
+body, html {
+    margin:0; padding:0; height:100%;
+    font-family:'Montserrat',sans-serif;
+    background: var(--bg);
+    color:white; overflow:hidden;
+}
+
+/* Sirf Sparkle Canvas rakha hai */
+#sparkleCanvas { position: fixed; top:0; left:0; z-index:-1; }
+
+.page {
+    display: none; height: 100vh; width: 100%;
+    flex-direction: column; justify-content: center; 
+    align-items: center; text-align: center;
+    position: absolute; padding: 20px; box-sizing: border-box;
+}
+
+.active { display: flex; animation: zoomFade 0.8s ease-out forwards; }
+@keyframes zoomFade { from {opacity:0; transform: scale(1.05);} to {opacity:1; transform: scale(1);} }
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    15% { transform: scale(1.25); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.15); }
+    60% { transform: scale(1); }
+}
+
+.heart-icon {
+    font-size: 5rem;
+    color: var(--primary);
+    display: inline-block;
+    animation: pulse 1.2s infinite ease-in-out;
+    filter: drop-shadow(0 0 15px var(--primary));
+}
+
+.btn, .gray-btn {
+    font-family: 'Playfair Display', serif; 
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-radius: 50px;
+    outline: none;
+}
+
+.btn:active, .gray-btn:active { transform: scale(0.9); }
+
+.gray-btn {
+    background: transparent; 
+    border: 1px solid #666;
+    padding: 14px 45px; 
+    color: #ccc;
+}
+.gray-btn:hover { background: white; color: black; box-shadow: 0 5px 20px rgba(255,255,255,0.3); }
+
+.btn {
+    background: transparent; 
+    border: 2px solid var(--primary);
+    padding: 14px 45px; 
+    color: white;
+    margin-top: 20px;
+}
+.btn:hover { background: var(--primary); box-shadow: 0 8px 25px rgba(255, 77, 109, 0.5); transform: translateY(-3px); }
+
+.secret-container {
+    background: var(--gray-dark);
+    border: 1px solid var(--gray-lite);
+    padding: 50px 30px; border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    max-width: 380px; width: 85%;
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.05); 
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 40px 30px; border-radius: 30px; 
+    width: 85%; max-width: 400px;
+}
+
+h1 { font-family: 'Dancing Script', cursive; font-size: 3.8rem; color: var(--primary); }
+#timerDisplay { font-size: 6rem; font-weight: 700; color: var(--primary); font-family: 'Playfair Display'; }
+
+.secret-input {
+    background: transparent; border: none;
+    border-bottom: 2px solid var(--gray-lite);
+    color: white; font-size: 2.5rem;
+    width: 140px; text-align: center;
+    outline: none; margin: 20px 0;
+    letter-spacing: 12px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="sparkleCanvas"></canvas>
+
+<audio id="birthdaySong" loop>
+    <source src="https://files.catbox.moe/01seko.mp3" type="audio/mpeg">
+</audio>
+
+<div id="p_secret" class="page active">
+    <div class="secret-container">
+        <p style="font-size: 0.8rem; color: #888; letter-spacing: 4px; margin-bottom: 10px;">SECURE ACCESS</p>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 1.6rem; color:#e0e0e0;">Enter Passcode</h2>
+        <input type="password" id="secretCodeInput" class="secret-input" placeholder="***" maxlength="3">
+        <br>
+        <button class="gray-btn" onclick="checkCode()"> Decrypt </button>
+        <p id="wrongCode" style="color: #ff4d4d; display: none; font-size: 0.7rem; margin-top: 15px;">ACCESS DENIED</p>
+    </div>
+</div>
+
+<div id="p1" class="page">
+    <p style="letter-spacing:5px; font-size:0.8rem; opacity:0.7;">TO SOMEONE SPECIAL</p>
+    <h1>Hello Beautiful !</h1>
+    <button class="btn" onclick="nextPage(2)"> ARE U READY </button>
+</div>
+
+<div id="p2" class="page">
+    <div class="heart-icon">❤️</div>
+    <h2 style="font-family: 'Dancing Script'; font-size: 2.5rem; color: var(--primary); margin-top: 25px;">Something Special HeHe...</h2>
+    <button class="btn" onclick="nextPage(3)"> Continue </button>
+</div>
+
+<div id="p3" class="page">
+    <div class="glass-card">
+        <p id="letterText" style="line-height:1.8; font-size: 1.1rem; font-weight:300;"></p>
+        <button class="btn" onclick="startTimer()">Click Me</button>
+    </div>
+</div>
+
+<div id="p_timer" class="page">
+    <p style="letter-spacing:4px; opacity:0.8; margin-bottom:10px; font-family: 'Playfair Display';">PREPARING SURPRISE...</p>
+    <div id="timerDisplay">5</div>
+</div>
+
+<div id="p4" class="page">
+    <div class="glass-card">
+        <h1>Happy Birthday Bestie !</h1>
+        <p id="typewriter" style="margin-top:20px; font-size: 1.1rem; min-height: 60px; line-height: 1.6;"></p>
+        <button class="btn" onclick="nextPage(5)">Read My Heart</button>
+    </div>
+</div>
+
+<div id="p5" class="page">
+    <div class="glass-card">
+        <p style="color: var(--primary); font-weight:600; font-size:1.3rem; font-family: 'Playfair Display';">Dear Soulmate,</p>
+        <p style="margin-top:10px;">Is saal mane socha kuch alag krty hain thori feel ani chahiya na and ma jb bh tiktok pr dekhta tha log ase kr rhy hain ma bh sochta tha k ma bh ase bna k bhju ga apny sab important shaks ko hn hn ma tujy kbhi kbhi zda taag kr deta (lkn itna bh nhi krta) lkn ma tujy hamesha special feel krwun ga bs hasti rh kr and stay blessed ... sari duniya aik trf or tuh aik trf ma us sari duniya ko chor kr bh tujy hi select krun ga orr hn hn ma tere sath tha hun or hamesha tere sath hi rhun ga and Ilysm...bs thori si kohish ki hai taky tera din acha sa guzr jye </p>
+        <p style="text-align:right; font-family:'Dancing Script'; font-size:2rem; margin-top:20px;">- Yours Always</p>
+    </div>
+    <button class="btn" onclick="location.reload()">Re-play ✨</button>
+</div>
+
+<script>
+const song = document.getElementById('birthdaySong');
+
+function checkCode() {
+    const input = document.getElementById('secretCodeInput').value;
+    if(input === "626") {
+        song.play().catch(e => console.log("Music Triggered"));
+        nextPage(1);
+    } else {
+        document.getElementById('wrongCode').style.display = "block";
+        document.getElementById('secretCodeInput').value = "";
+    }
+}
+
+function startTimer() {
+    nextPage('_timer');
+    let timeLeft = 5;
+    const timerElem = document.getElementById('timerDisplay');
+    const countdown = setInterval(() => {
+        timeLeft--;
+        timerElem.innerText = timeLeft;
+        if(timeLeft <= 0) {
+            clearInterval(countdown);
+            nextPage(4);
+        }
+    }, 1000);
+}
+
+function nextPage(num){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const nextId = (typeof num === 'string') ? 'p' + num : 'p' + num;
+    document.getElementById(nextId).classList.add('active');
+    if(num===3) letterEffect();
+    if(num===4) {
+        confetti({ particleCount:200, spread:90, origin:{y:0.6}, colors:['#ff4d6d','#ffffff','#ffe066'] });
+        typeWriterEffect();
+    }
+}
+
+function letterEffect(){
+    const text = "Dear Partner,\nI wanted to do something special for you... that's why I made this just for you.\nThank u baad jaan e jahan lalala !";
+    const elem = document.getElementById('letterText'); elem.innerHTML = '';
+    let i = 0;
+    function type() { if(i < text.length) { elem.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i); i++; setTimeout(type, 40); } }
+    type();
+}
+
+function typeWriterEffect(){
+    const text = "Every moment with you is a gift. You deserve all the happiness today and every day.\nKahan ja rhi mera dil parhny ki bht jldi hai kia? Treat bhi chahiya mujko mera bacha.";
+    const elem = document.getElementById('typewriter'); elem.innerHTML = '';
+    let i = 0;
+    function type() { if(i < text.length) { elem.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i); i++; setTimeout(type, 40); } }
+    type();
+}
+
+// Sparkle Effect Only
+const sCanvas=document.getElementById('sparkleCanvas'); const sCtx=sCanvas.getContext('2d'); let sparkles=[];
+function initSparkles(){ sCanvas.width=window.innerWidth; sCanvas.height=window.innerHeight; }
+function updateSparkles(){
+    sCtx.clearRect(0,0,sCanvas.width,sCanvas.height);
+    sparkles.forEach((sp,i)=>{ 
+        sCtx.fillStyle=sp.color; 
+        sCtx.beginPath(); 
+        sCtx.arc(sp.x,sp.y,sp.size,0,Math.PI*2); 
+        sCtx.fill(); 
+        sp.y+=sp.speed; 
+        sp.size-=0.1; 
+        if(sp.size<=0) sparkles.splice(i,1); 
+    });
+    requestAnimationFrame(updateSparkles);
+}
+window.addEventListener('mousemove',e=>{ 
+    for(let i=0;i<3;i++){ 
+        sparkles.push({x:e.clientX, y:e.clientY, size:Math.random()*3+1, speed:Math.random()*1, color: '#ff4d6d'}); 
+    } 
+});
+window.addEventListener('resize', initSparkles);
+initSparkles(); updateSparkles();
+</script>
+</body>
+</html>
